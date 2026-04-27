@@ -1,0 +1,164 @@
+Act as a senior full-stack engineer.
+
+Build a complete, production-ready full-stack web application that dynamically generates applications from JSON configuration.
+
+This is NOT a single app. It is a config-driven app generator.
+
+-----------------------------------
+🎯 OBJECTIVE
+-----------------------------------
+The system must:
+- Accept JSON configuration input
+- Dynamically generate:
+  - Frontend UI (forms, tables, dashboards)
+  - Backend APIs (CRUD operations)
+  - Data storage structure
+
+The system must handle:
+- incomplete configurations
+- missing fields
+- unknown components
+
+It must NEVER crash.
+
+-----------------------------------
+🏗️ TECH STACK
+-----------------------------------
+Frontend:
+- React (Vite)
+- TailwindCSS
+- Axios
+
+Backend:
+- Node.js + Express
+
+Database:
+- Use SQLite (for easy Replit setup)
+
+-----------------------------------
+📁 PROJECT STRUCTURE
+-----------------------------------
+Create a clean full-stack structure:
+
+/client (React frontend)
+/server (Node backend)
+/server/config (JSON configs)
+/server/routes
+/server/controllers
+/server/models
+
+-----------------------------------
+⚙️ CORE FEATURES
+-----------------------------------
+
+1. CONFIG ENGINE
+- Load JSON config
+- Validate structure
+- Provide defaults for missing fields
+- Ignore unknown fields
+- Log warnings
+
+2. DYNAMIC UI RENDERER (Frontend)
+- Render:
+  - Forms (inputs, selects)
+  - Tables (dynamic columns)
+  - Dashboard (cards)
+
+- Use a component registry:
+  config → component mapping
+
+- Handle:
+  - unknown components → fallback UI
+
+3. DYNAMIC API GENERATOR (Backend)
+- Auto-create CRUD APIs based on config
+- Endpoints like:
+  GET /api/:resource
+  POST /api/:resource
+  PUT /api/:resource/:id
+  DELETE /api/:resource/:id
+
+- Include:
+  - validation
+  - error handling
+
+4. DATABASE LAYER
+- Use SQLite
+- Store data dynamically
+- Handle optional fields
+
+5. AUTHENTICATION
+- JWT-based login
+- Simple email/password auth
+- Protect API routes
+
+-----------------------------------
+✨ UI/UX REQUIREMENTS
+-----------------------------------
+- Modern SaaS design
+- Clean dashboard layout
+- Loading states
+- Error states
+- Toast notifications
+- Responsive design
+
+-----------------------------------
+🧩 ADVANCED FEATURES (IMPLEMENT 3)
+-----------------------------------
+1. CSV Import:
+   - Upload CSV
+   - Map to fields
+   - Store in DB
+
+2. Notifications:
+   - Show UI notifications on CRUD actions
+
+3. Multi-language support:
+   - Switch UI text dynamically
+
+-----------------------------------
+🧪 EDGE CASE HANDLING
+-----------------------------------
+- Missing config fields → use defaults
+- Invalid config → log error, continue
+- Unknown UI component → show fallback
+
+-----------------------------------
+📊 DEMO CONFIG
+-----------------------------------
+Create a sample JSON config for:
+
+Task Manager App:
+- Form: title, description, status
+- Table: list tasks
+- Dashboard: total tasks, completed tasks
+
+-----------------------------------
+🚀 RUN INSTRUCTIONS
+-----------------------------------
+Provide:
+1. Commands to install dependencies
+2. How to run backend
+3. How to run frontend
+4. Example API calls
+
+-----------------------------------
+📦 OUTPUT
+-----------------------------------
+- Full working code (frontend + backend)
+- Example config file
+- Clear instructions to run in Replit
+
+-----------------------------------
+🧠 EXPECTATION
+-----------------------------------
+Write clean, modular, scalable code.
+
+Avoid:
+- hardcoding UI
+- fragile logic
+
+Focus on:
+- extensibility
+- reliability
+- real-world usability

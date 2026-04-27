@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AppForge — config-driven app generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: apps
+    description: App configurations (the JSON specs that define an app)
+  - name: records
+    description: Dynamic data records for a generated app
+  - name: notifications
+    description: In-app notifications
+  - name: import
+    description: CSV import
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +31,394 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /apps:
+    get:
+      operationId: listApps
+      tags: [apps]
+      summary: List apps for the current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/App" }
+    post:
+      operationId: createApp
+      tags: [apps]
+      summary: Create a new app from a JSON config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateAppBody" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+
+  /apps/{appId}:
+    parameters:
+      - name: appId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getApp
+      tags: [apps]
+      summary: Get app by id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "404":
+          description: Not found
+    put:
+      operationId: updateApp
+      tags: [apps]
+      summary: Replace app config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateAppBody" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+    delete:
+      operationId: deleteApp
+      tags: [apps]
+      summary: Delete an app
+      responses:
+        "204":
+          description: Deleted
+
+  /apps/{appId}/summary:
+    parameters:
+      - name: appId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getAppSummary
+      tags: [apps]
+      summary: Aggregated dashboard counts for an app
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSummary" }
+
+  /apps/{appId}/resources/{resource}/records:
+    parameters:
+      - name: appId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: resource
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: listRecords
+      tags: [records]
+      summary: List records for a resource
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Record" }
+    post:
+      operationId: createRecord
+      tags: [records]
+      summary: Create a record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateRecordBody" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Record" }
+
+  /apps/{appId}/resources/{resource}/records/{recordId}:
+    parameters:
+      - name: appId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: resource
+        in: path
+        required: true
+        schema: { type: string }
+      - name: recordId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getRecord
+      tags: [records]
+      summary: Get a single record
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Record" }
+        "404":
+          description: Not found
+    put:
+      operationId: updateRecord
+      tags: [records]
+      summary: Update a record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateRecordBody" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Record" }
+    delete:
+      operationId: deleteRecord
+      tags: [records]
+      summary: Delete a record
+      responses:
+        "204":
+          description: Deleted
+
+  /apps/{appId}/resources/{resource}/import:
+    parameters:
+      - name: appId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: resource
+        in: path
+        required: true
+        schema: { type: string }
+    post:
+      operationId: importCsv
+      tags: [import]
+      summary: Import CSV rows as records (with field mapping)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImportCsvBody" }
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for the user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Notification" }
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated: { type: integer }
+                required: [updated]
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [apps]
+      summary: Current user profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    Me:
+      type: object
+      properties:
+        userId: { type: string }
+        appCount: { type: integer }
+      required: [userId, appCount]
+
+    App:
+      type: object
+      properties:
+        id: { type: string }
+        ownerId: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        config:
+          description: Free-form JSON config defining resources, fields, and screens
+          additionalProperties: true
+          type: object
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, ownerId, name, slug, config, createdAt, updatedAt]
+
+    CreateAppBody:
+      type: object
+      properties:
+        name: { type: string }
+        slug: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        config:
+          type: object
+          additionalProperties: true
+      required: [name, config]
+
+    UpdateAppBody:
+      type: object
+      properties:
+        name: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        config:
+          type: object
+          additionalProperties: true
+          nullable: true
+
+    AppSummary:
+      type: object
+      properties:
+        appId: { type: string }
+        totalRecords: { type: integer }
+        resources:
+          type: array
+          items:
+            type: object
+            properties:
+              resource: { type: string }
+              count: { type: integer }
+            required: [resource, count]
+        recentRecords:
+          type: array
+          items: { $ref: "#/components/schemas/Record" }
+      required: [appId, totalRecords, resources, recentRecords]
+
+    Record:
+      type: object
+      properties:
+        id: { type: string }
+        appId: { type: string }
+        resource: { type: string }
+        ownerId: { type: string }
+        data:
+          type: object
+          additionalProperties: true
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, appId, resource, ownerId, data, createdAt, updatedAt]
+
+    CreateRecordBody:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+      required: [data]
+
+    UpdateRecordBody:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+      required: [data]
+
+    ImportCsvBody:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        mapping:
+          description: Map of CSV column name -> resource field name. Optional; when omitted, columns are used as-is.
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true
+      required: [rows]
+
+    ImportResult:
+      type: object
+      properties:
+        imported: { type: integer }
+        skipped: { type: integer }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              row: { type: integer }
+              message: { type: string }
+            required: [row, message]
+      required: [imported, skipped, errors]
+
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        appId: { type: string, nullable: true }
+        kind: { type: string }
+        title: { type: string }
+        body: { type: string, nullable: true }
+        read: { type: boolean }
+        createdAt: { type: string }
+      required: [id, userId, kind, title, read, createdAt]
